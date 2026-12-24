@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Amos's Journal</title>
+<style>
+  :root{--bg:#0e1013;--card:#171a21;--card2:#1d212b;--line:#2a2f3a;--txt:#e8eaf0;--dim:#8b93a7;--acc:#7c5cff;--acc2:#ffb454;--ok:#3ddc84;--bad:#ff6b6b}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;min-height:100vh}
+  header{padding:20px 16px 12px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;max-width:1100px;margin:0 auto}
+  h1{font-size:26px;letter-spacing:.5px}
+  h1 span{color:var(--acc)}
+  #search{flex:1;min-width:220px;max-width:420px;background:var(--card);border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:10px;font-size:15px;outline:none}
+  #search:focus{border-color:var(--acc)}
+  .wrap{max-width:1100px;margin:0 auto;padding:0 16px 120px;display:grid;grid-template-columns:230px 1fr;gap:18px}
+  @media(max-width:720px){.wrap{grid-template-columns:1fr}#folders{order:2}}
+  #folders{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;height:fit-content}
+  #folders h3{font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--dim);margin:10px 0 6px}
+  .flink{display:flex;justify-content:space-between;padding:7px 10px;border-radius:8px;cursor:pointer;font-size:14px;color:var(--dim)}
+  .flink:hover{background:var(--card2)}
+  .flink.on{background:rgba(124,92,255,.15);color:var(--txt)}
+  .flink .cnt{font-size:12px;color:var(--dim)}
+  .flink.sub{padding-left:22px;font-size:13px}
+  .recapbtn{margin:4px 0 4px 10px;font-size:12px;color:var(--acc2);background:none;border:none;cursor:pointer;padding:4px 6px;border-radius:6px}
+  .recapbtn:hover{background:rgba(255,180,84,.12)}
+  #entries{display:flex;flex-direction:column;gap:12px}
+  .entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .entry .head{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px}
+  .entry .num{color:var(--acc);font-weight:700;font-size:14px}
+  .entry .when{color:var(--dim);font-size:12.5px}
+  .entry .txt{white-space:pre-wrap;line-height:1.55;font-size:15px}
+  .entry .del{background:none;border:none;color:var(--dim);cursor:pointer;font-size:13px;padding:2px 6px;border-radius:6px}
+  .entry .del:hover{color:var(--bad);background:rgba(255,107,107,.1)}
+  #composer{position:fixed;left:0;right:0;bottom:0;background:linear-gradient(transparent,var(--bg) 30%);padding:24px 16px 16px}
+  .cbox{max-width:1100px;margin:0 auto;background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;gap:10px;align-items:flex-end}
+  #compose{flex:1;background:none;border:none;resize:none;color:var(--txt);font-size:15.5px;line-height:1.5;min-height:44px;max-height:180px;outline:none;font-family:inherit}
+  #mic{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--dim);font-size:18px;cursor:pointer;flex:none}
+  #mic.on{background:var(--bad);color:#fff;border-color:var(--bad);animation:pulse 1.2s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,107,107,.5)}70%{box-shadow:0 0 0 10px rgba(255,107,107,0)}100%{box-shadow:0 0 0 0 rgba(255,107,107,0)}}
+  #save{background:var(--acc);border:none;color:#fff;font-weight:700;padding:12px 18px;border-radius:10px;cursor:pointer;font-size:14px;flex:none}
+  #save:hover{filter:brightness(1.1)}
+  #vstatus{max-width:1100px;margin:6px auto 0;font-size:12px;color:var(--acc2);min-height:16px;padding:0 4px}
+  #vstatus.hidden{visibility:hidden}
+  .empty{color:var(--dim);text-align:center;padding:40px 10px;font-size:14px}
+  dialog{background:var(--card);color:var(--txt);border:1px solid var(--line);border-radius:16px;padding:20px;max-width:520px;width:92%}
+  dialog::backdrop{background:rgba(0,0,0,.6)}
+  dialog h2{font-size:18px;margin-bottom:12px;color:var(--acc2)}
+  dialog .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+  dialog .stat b{color:var(--acc)}
+  dialog .kw{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+  dialog .kw span{background:rgba(124,92,255,.18);color:#c9baff;padding:4px 10px;border-radius:20px;font-size:12.5px}
+  dialog .long{font-size:13px;color:var(--dim);line-height:1.5;margin-top:8px}
+  dialog .close{margin-top:14px;background:var(--card2);border:1px solid var(--line);color:var(--txt);padding:8px 16px;border-radius:8px;cursor:pointer}
+  .toprow{display:flex;gap:8px;align-items:center}
+  .mini{background:var(--card);border:1px solid var(--line);color:var(--dim);font-size:12px;padding:7px 10px;border-radius:8px;cursor:pointer}
+  .mini:hover{color:var(--txt)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Amos's <span>Journal</span></h1>
+  <input id="search" placeholder="Search entries: a word, a phrase, or a date like dec 3">
+  <div class="toprow">
+    <button class="mini" id="exportBtn">Backup</button>
+    <label class="mini" for="importFile" style="display:inline-block">Restore</label>
+    <input type="file" id="importFile" accept=".json" style="display:none">
+  </div>
+</header>
+<div class="wrap">
+  <aside id="folders"></aside>
+  <section id="entries"></section>
+</div>
+<div id="composer">
+  <div id="vstatus" class="hidden"></div>
+  <div class="cbox">
+    <button id="mic" title="Voice to text">🎙️</button>
+    <textarea id="compose" rows="2" placeholder="Write or speak today's entry..."></textarea>
+    <button id="save">Save entry</button>
+  </div>
+</div>
+<dialog id="recapDlg">
+  <h2 id="recapTitle"></h2>
+  <div id="recapBody"></div>
+  <button class="close" onclick="document.getElementById('recapDlg').close()">Close</button>
+</dialog>
+<script>
+const KEY='amos_journal_v1';
+let data=(function(){try{const d=JSON.parse(localStorage.getItem(KEY));if(d&&Array.isArray(d.entries))return d;}catch(e){}return {seq:0,entries:[]};})();
+let view={y:null,m:null}, q='';
+function persist(){localStorage.setItem(KEY,JSON.stringify(data));}
+const MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const STOP=new Set('the a an and or but so if then that this these those i im ive id you your youre he she it its is are was were be been am do does did have has had will would can could of to in on at for with from by about as not no yes just really like very much more most some any all my me we our they them there here what when how why who get got go went going went one two also because up out over into than too own say said says'.split(' '));
+function when(ts){const d=new Date(ts);return d.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric',year:'numeric'})+' · '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});}
+function parts(ts){const d=new Date(ts);return{y:d.getFullYear(),m:d.getMonth()};}
+function cleanup(t){t=t.replace(/\s+/g,' ').trim();t=t.replace(/(^|[.!?]\s+)([a-z])/g,function(m,p,c){return p+c.toUpperCase();});t=t.replace(/(^|\s)i(\s|'|$)/g,function(m,a,b){return a+'I'+b;});return t;}
+function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function addEntry(){const ta=document.getElementById('compose');let t=cleanup(ta.value);if(!t)return;data.seq++;data.entries.push({n:data.seq,ts:Date.now(),text:t});persist();ta.value='';stopVoice();view={y:null,m:null};q='';document.getElementById('search').value='';render();}
+function delEntry(n){const e=data.entries.find(function(x){return x.n===n;});if(!e)return;if(!confirm('Delete Entry '+n+'? This cannot be undone.'))return;data.entries=data.entries.filter(function(x){return x.n!==n;});persist();render();}
+function filtered(){let list=data.entries.slice().sort(function(a,b){return b.ts-a.ts;});
+ if(view.y!=null)list=list.filter(function(e){return parts(e.ts).y===view.y;});
+ if(view.m!=null)list=list.filter(function(e){return parts(e.ts).m===view.m;});
+ if(q){const s=q.toLowerCase();list=list.filter(function(e){return e.text.toLowerCase().indexOf(s)>-1||when(e.ts).toLowerCase().indexOf(s)>-1;});}
+ return list;}
+function render(){
+ const fl=document.getElementById('folders');const years={};
+ data.entries.forEach(function(e){const p=parts(e.ts);(years[p.y]=years[p.y]||{})[p.m]=(years[p.y][p.m]||0)+1;});
+ let html='<div class="flink'+(view.y==null?' on':'')+'" onclick="setView(null,null)">All entries <span class="cnt">'+data.entries.length+'</span></div>';
+ Object.keys(years).map(Number).sort(function(a,b){return b-a;}).forEach(function(y){
+   html+='<div class="flink'+(view.y===y&&view.m==null?' on':'')+'" onclick="setView('+y+',null)">'+y+' <span class="cnt">'+Object.values(years[y]).reduce(function(a,b){return a+b;},0)+'</span></div>';
+   html+='<button class="recapbtn" onclick="recap('+y+')">✦ '+y+' recap</button>';
+   Object.keys(years[y]).map(Number).sort(function(a,b){return b-a;}).forEach(function(m){
+     html+='<div class="flink sub'+(view.y===y&&view.m===m?' on':'')+'" onclick="setView('+y+','+m+')">'+MONTHS[m]+' <span class="cnt">'+years[y][m]+'</span></div>';
+   });
+ });
+ fl.innerHTML=html;
+ const list=filtered();const el=document.getElementById('entries');
+ if(!list.length){el.innerHTML='<div class="empty">'+(data.entries.length? 'Nothing matches that search.':'No entries yet. Write or speak your first one below.')+'</div>';return;}
+ el.innerHTML=list.map(function(e){return '<div class="entry"><div class="head"><span class="num">Entry '+e.n+'</span><span class="when">'+when(e.ts)+'</span><button class="del" onclick="delEntry('+e.n+')">delete</button></div><div class="txt">'+esc(e.text)+'</div></div>';}).join('');
+}
+function setView(y,m){view={y:y,m:m};render();}
+function recap(y){const list=data.entries.filter(function(e){return parts(e.ts).y===y;});if(!list.length)return;
+ let words=0,worst=null,first=null,last=null;const freq={};
+ list.forEach(function(e){const w=e.text.split(/\s+/).filter(Boolean);words+=w.length;if(!first||e.ts<first.ts)first=e;if(!last||e.ts>last.ts)last=e;if(!worst||w.length>worst.wc)worst={n:e.n,wc:w.length};
+  e.text.toLowerCase().replace(/[^a-z' ]/g,' ').split(/\s+/).forEach(function(x){if(x.length>3&&!STOP.has(x))freq[x]=(freq[x]||0)+1;});});
+ const byM={};list.forEach(function(e){byM[parts(e.ts).m]=(byM[parts(e.ts).m]||0)+1;});
+ const busiest=Object.keys(byM).sort(function(a,b){return byM[b]-byM[a];})[0];
+ const kw=Object.keys(freq).sort(function(a,b){return freq[b]-freq[a];}).slice(0,8);
+ document.getElementById('recapTitle').textContent=y+' recap';
+ document.getElementById('recapBody').innerHTML=
+  '<div class="stat"><span>Entries</span><b>'+list.length+'</b></div>'+
+  '<div class="stat"><span>Words written</span><b>'+words.toLocaleString()+'</b></div>'+
+  '<div class="stat"><span>Busiest month</span><b>'+MONTHS[busiest]+' ('+byM[busiest]+')</b></div>'+
+  '<div class="stat"><span>First entry</span><b>'+(first?new Date(first.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'')+'</b></div>'+
+  '<div class="stat"><span>Most recent</span><b>'+(last?new Date(last.ts).toLocaleDateString(undefined,{month:'short',day:'numeric'}):'')+'</b></div>'+
+  '<div class="stat"><span>Longest entry</span><b>Entry '+worst.n+' ('+worst.wc+' words)</b></div>'+
+  (kw.length?'<div style="margin-top:12px;font-size:12px;color:var(--dim);text-transform:uppercase;letter-spacing:1px">You talked about</div><div class="kw">'+kw.map(function(k){return '<span>'+k+'</span>';}).join('')+'</div>':'')+
+  '<div class="long">Longest entry, Entry '+worst.n+': "'+esc(worstText(list,worst.n))+'"</div>';
+ document.getElementById('recapDlg').showModal();}
+function worstText(list,n){const e=list.find(function(x){return x.n===n;});const t=e?e.text:'';return t.length>180?t.slice(0,180)+'…':t;}
+document.getElementById('save').addEventListener('click',addEntry);
+document.getElementById('compose').addEventListener('keydown',function(ev){if((ev.ctrlKey||ev.metaKey)&&ev.key==='Enter')addEntry();});
+document.getElementById('search').addEventListener('input',function(ev){q=ev.target.value.trim();render();});
+document.getElementById('exportBtn').addEventListener('click',function(){const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='amos-journal-backup.json';a.click();});
+document.getElementById('importFile').addEventListener('change',function(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=function(){try{const d=JSON.parse(r.result);if(d&&Array.isArray(d.entries)){const seen={};data.entries.forEach(function(e){seen[e.n]=e;});d.entries.forEach(function(e){if(!seen[e.n])data.entries.push(e);});data.seq=Math.max(data.seq,d.seq||0);persist();render();alert('Restored.');}else alert('That file does not look like a journal backup.');}catch(e){alert('Could not read that file.');}};r.readAsText(f);ev.target.value='';});
+let rec=null,listening=false;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mic=document.getElementById('mic'),vstatus=document.getElementById('vstatus');
+function stopVoice(){if(rec&&listening){try{rec.stop();}catch(e){}}listening=false;mic.classList.remove('on');vstatus.classList.add('hidden');}
+if(SR){rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang='en-US';
+ rec.onresult=function(ev){const ta=document.getElementById('compose');let fin='';for(let i=ev.resultIndex;i<ev.results.length;i++){if(ev.results[i].isFinal)fin+=ev.results[i][0].transcript+' ';}if(fin)ta.value=(ta.value?ta.value.trim()+' ':'')+fin;
+  let inter='';for(let i=ev.resultIndex;i<ev.results.length;i++){if(!ev.results[i].isFinal)inter+=ev.results[i][0].transcript;}vstatus.classList.remove('hidden');vstatus.textContent=inter?('hearing: '+inter):'';};
+ rec.onend=function(){listening=false;mic.classList.remove('on');vstatus.classList.add('hidden');};
+ rec.onerror=function(ev){listening=false;mic.classList.remove('on');vstatus.classList.remove('hidden');vstatus.textContent='mic error: '+ev.error+(ev.error==='not-allowed'?' (allow mic access in the browser)':'');};
+ mic.addEventListener('click',function(){if(listening){stopVoice();return;}try{rec.start();listening=true;mic.classList.add('on');vstatus.classList.remove('hidden');vstatus.textContent='listening... speak, then tap the mic again to stop';}catch(e){}});
+}else{mic.addEventListener('click',function(){vstatus.classList.remove('hidden');vstatus.textContent='voice needs Chrome or Edge on PC, or use your keyboard mic on iPhone.';});}
+render();
+</script>
+</body>
+</html>
